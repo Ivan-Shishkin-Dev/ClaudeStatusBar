@@ -39,11 +39,15 @@ fi
 # Shorten common model names for brevity
 model_short=$(echo "$model_display" | sed -e 's/Claude //')
 
-# Effort level is not in the JSON spec, read from settings.json
-effort=""
-settings_file="$HOME/.claude/settings.json"
-if [ -f "$settings_file" ]; then
-  effort=$(jq -r '.effortLevel // empty' "$settings_file" 2>/dev/null)
+# Read the live effort level from the piped JSON (`.effort.level` reflects
+# mid-session /effort changes). Fall back to a static `effortLevel` in
+# settings.json for older Claude Code versions or models without the field.
+effort=$(echo "$input" | jq -r '.effort.level // empty')
+if [ -z "$effort" ]; then
+  settings_file="$HOME/.claude/settings.json"
+  if [ -f "$settings_file" ]; then
+    effort=$(jq -r '.effortLevel // empty' "$settings_file" 2>/dev/null)
+  fi
 fi
 
 model_str="$model_short"

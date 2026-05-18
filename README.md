@@ -6,7 +6,7 @@ A custom status line for [Claude Code](https://claude.com/claude-code) that show
 
 From left to right:
 - **Working directory** (bright blue) — current path, with `$HOME` shortened to `~`
-- **Model + effort** (magenta) — e.g. `Opus 4.7 (Xhigh)`, pulled from `~/.claude/settings.json`
+- **Model + effort** (magenta) — e.g. `Opus 4.7 (Xhigh)`. Reads the live `effort.level` field Claude Code pipes in, so `/effort` changes show up on the next redraw
 - **Context** (green → yellow → orange → red) — percentage of the context window used
 - **Git branch** (bright green) — current branch when inside a repo
 - **Rate limits** (yellow) — 5-hour and 7-day windows with a 10-char progress bar showing how much is left
@@ -51,9 +51,11 @@ sudo apt install jq
 
 4. Restart Claude Code. The bar will appear at the bottom of the terminal.
 
-### Optional: show effort level
+### About the effort tag
 
-The `(Xhigh)` / `(High)` tag next to the model name is read from a custom `effortLevel` field in `~/.claude/settings.json`:
+The `(Xhigh)` / `(High)` tag next to the model name is automatic — no extra config. The script reads the [`effort.level`](https://code.claude.com/docs/en/statusline#available-data) field from the JSON Claude Code pipes in, so it always reflects the live session value (including mid-session `/effort` changes). The tag is omitted entirely when the current model doesn't support the effort parameter.
+
+For backward compatibility with older Claude Code versions that don't ship `effort.level`, the script falls back to a static `effortLevel` field in `~/.claude/settings.json`:
 
 ```json
 {
@@ -61,7 +63,7 @@ The `(Xhigh)` / `(High)` tag next to the model name is read from a custom `effor
 }
 ```
 
-If the field isn't present the script just omits the tag — everything else still works.
+You don't need this on current Claude Code — only set it if your version is too old to expose `effort.level` on stdin.
 
 ## Customizing
 
